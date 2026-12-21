@@ -73,6 +73,11 @@
         <version>${byte-buddy.version}</version>
       </dependency>
       <dependency>
+        <groupId>commons-collections</groupId>
+        <artifactId>commons-collections</artifactId>
+        <version>3.2.2</version>
+      </dependency>
+      <dependency>
         <groupId>jakarta.inject</groupId>
         <artifactId>jakarta.inject-api</artifactId>
         <version>2.0.1.MR</version>
@@ -154,7 +159,7 @@
       <dependency>
         <groupId>org.apache.httpcomponents.core5</groupId>
         <artifactId>httpcore5-h2</artifactId>
-        <version>5.5</version>
+        <version>5.5.1</version>
       </dependency>
       <dependency>
         <groupId>org.objenesis</groupId>
@@ -167,7 +172,7 @@
     <dependency>
       <groupId>io.sentry</groupId>
       <artifactId>sentry</artifactId>
-      <version>8.68.0</version>
+      <version>8.69.0</version>
     </dependency>
     <dependency>
       <groupId>com.amazonaws</groupId>
@@ -406,6 +411,36 @@
           <version>3.9.0</version>
         </plugin>
         <plugin>
+          <artifactId>maven-invoker-plugin</artifactId>
+          <dependencies>
+            <dependency>
+              <groupId>org.apache.groovy</groupId>
+              <artifactId>groovy</artifactId>
+              <version>6.0.0</version>
+            </dependency>
+            <dependency>
+              <groupId>org.apache.groovy</groupId>
+              <artifactId>groovy-json</artifactId>
+              <version>6.0.0</version>
+            </dependency>
+            <dependency>
+              <groupId>org.apache.groovy</groupId>
+              <artifactId>groovy-xml</artifactId>
+              <version>6.0.0</version>
+            </dependency>
+          </dependencies>
+        </plugin>
+        <plugin>
+          <artifactId>maven-site-plugin</artifactId>
+          <dependencies>
+            <dependency>
+              <groupId>org.apache.maven.doxia</groupId>
+              <artifactId>doxia-module-markdown</artifactId>
+              <version>2.2.0</version>
+            </dependency>
+          </dependencies>
+        </plugin>
+        <plugin>
           <artifactId>maven-install-plugin</artifactId>
           <version>3.2.0</version>
         </plugin>
@@ -421,7 +456,7 @@
         </plugin>
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.6.1</version>
+          <version>3.7.0</version>
           <configuration>
             <systemPropertyVariables>
               <log4j.configuration>file:${project.basedir}/src/test/resources/reload4j.properties</log4j.configuration>
@@ -431,7 +466,7 @@
         </plugin>
         <plugin>
           <artifactId>maven-surefire-report-plugin</artifactId>
-          <version>3.6.1</version>
+          <version>3.7.0</version>
         </plugin>
         <plugin>
           <groupId>org.jacoco</groupId>
@@ -441,6 +476,11 @@
       </plugins>
     </pluginManagement>
     <plugins>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>buildnumber-maven-plugin</artifactId>
+        <version>3.4.1</version>
+      </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
@@ -456,6 +496,18 @@
     </plugins>
   </build>
   <profiles>
+    <profile>
+      <id>sonatype</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
     <profile>
       <id>clojure</id>
       <activation>
@@ -484,7 +536,7 @@
           </plugin>
           <plugin>
             <artifactId>maven-surefire-report-plugin</artifactId>
-            <version>3.6.1</version>
+            <version>3.7.0</version>
           </plugin>
           <plugin>
             <groupId>org.jacoco</groupId>
