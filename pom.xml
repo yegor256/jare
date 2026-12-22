@@ -67,6 +67,11 @@
         <version>2.6</version>
       </dependency>
       <dependency>
+        <groupId>commons-collections</groupId>
+        <artifactId>commons-collections</artifactId>
+        <version>3.2.2</version>
+      </dependency>
+      <dependency>
         <groupId>jakarta.inject</groupId>
         <artifactId>jakarta.inject-api</artifactId>
         <version>2.0.1.MR</version>
@@ -148,7 +153,7 @@
       <dependency>
         <groupId>org.apache.httpcomponents.core5</groupId>
         <artifactId>httpcore5-h2</artifactId>
-        <version>5.5</version>
+        <version>5.5.1</version>
       </dependency>
       <dependency>
         <groupId>org.objenesis</groupId>
@@ -161,7 +166,7 @@
     <dependency>
       <groupId>io.sentry</groupId>
       <artifactId>sentry</artifactId>
-      <version>8.68.0</version>
+      <version>8.69.0</version>
     </dependency>
     <dependency>
       <groupId>com.amazonaws</groupId>
@@ -196,7 +201,7 @@
     <dependency>
       <groupId>xml-apis</groupId>
       <artifactId>xml-apis</artifactId>
-      <version>1.4.01</version>
+      <version>1.0.b2</version>
     </dependency>
     <dependency>
       <groupId>ch.qos.reload4j</groupId>
@@ -382,6 +387,11 @@
     <pluginManagement>
       <plugins>
         <plugin>
+          <groupId>com.jcabi</groupId>
+          <artifactId>jcabi-maven-plugin</artifactId>
+          <version>0.17.2</version>
+        </plugin>
+        <plugin>
           <artifactId>maven-plugin-plugin</artifactId>
           <version>3.16.0</version>
         </plugin>
@@ -445,7 +455,7 @@
         </plugin>
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.6.1</version>
+          <version>3.7.0</version>
           <configuration>
             <systemPropertyVariables>
               <log4j.configuration>file:${project.basedir}/src/test/resources/reload4j.properties</log4j.configuration>
@@ -485,6 +495,18 @@
     </plugins>
   </build>
   <profiles>
+    <profile>
+      <id>sonatype</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>0.12.0</version>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
     <profile>
       <id>clojure</id>
       <activation>
