@@ -451,7 +451,7 @@
         </plugin>
         <plugin>
           <artifactId>maven-failsafe-plugin</artifactId>
-          <version>3.6.1</version>
+          <version>3.7.0</version>
           <configuration>
             <systemPropertyVariables>
               <log4j.configuration>file:${project.basedir}/src/test/resources/reload4j.properties</log4j.configuration>
