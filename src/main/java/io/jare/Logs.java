@@ -11,6 +11,7 @@ import com.jcabi.s3.Ocket;
 import io.jare.model.Base;
 import io.jare.model.Domain;
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URI;
@@ -22,6 +23,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -64,6 +66,22 @@ final class Logs implements Runnable {
      */
     private static final Pattern VALID = Pattern.compile(
         "[A-Za-z0-9-%._~:/\\?#@!\\$&'\\(\\)\\*\\+,;=`\\[\\]]+"
+    );
+
+    /**
+     * Pattern for a percent escape in a CloudFront log field.
+     *
+     * @link https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/standard-logging-legacy-s3.html#LogFileFormat
+     */
+    private static final Pattern ESCAPE = Pattern.compile("%([0-9A-Fa-f]{2})");
+
+    /**
+     * Printable characters that CloudFront URL-encodes in log fields,
+     * besides ASCII codes 0-32 and 127 and higher.
+     */
+    private static final Set<Integer> LOGGED = Set.of(
+        0x22, 0x25, 0x27, 0x3c, 0x3e, 0x5b, 0x5c, 0x5d,
+        0x5e, 0x60, 0x7b, 0x7c, 0x7d, 0x7e
     );
 
     /**
@@ -172,12 +190,55 @@ final class Logs implements Runnable {
     private static String domain(final String query) {
         String host = null;
         final Iterator<String> params = new Href(
-            String.format("?%s", query)
+            String.format("?%s", Logs.decoded(query))
         ).param("u").iterator();
         if (params.hasNext()) {
             host = Logs.host(params.next().trim());
         }
         return host;
+    }
+
+    /**
+     * Removes exactly the CloudFront log encoding layer: the characters
+     * CloudFront URL-encodes in log fields are restored, while other
+     * percent escapes stay for {@link Href} to decode, as the relay does.
+     * Literal plus signs are preserved.
+     *
+     * @param query Field from a CloudFront log
+     * @return Same field without the log encoding
+     */
+    private static String decoded(final String query) {
+        final StringBuilder out = new StringBuilder(query.length());
+        final Matcher matcher = Logs.ESCAPE.matcher(query);
+        int copied = 0;
+        while (matcher.find(copied)) {
+            out.append(query, copied, matcher.start());
+            final int code = Integer.parseInt(matcher.group(1), 16);
+            copied = matcher.end();
+            if (code >= 0x80) {
+                copied = Logs.appendRun(out, matcher, copied, code);
+            } else if (code <= 0x20 || code >= 0x7f
+                || Logs.LOGGED.contains(code)) {
+                out.append((char) code);
+            } else {
+                out.append(matcher.group());
+            }
+        }
+        out.append(query, copied, query.length());
+        return out.toString();
+    }
+
+    private static int appendRun(final StringBuilder out,
+        final Matcher matcher, final int start, final int first) {
+        final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        bytes.write(first);
+        int end = start;
+        while (matcher.find(end) && matcher.start() == end) {
+            bytes.write(Integer.parseInt(matcher.group(1), 16));
+            end = matcher.end();
+        }
+        out.append(new String(bytes.toByteArray(), StandardCharsets.UTF_8));
+        return end;
     }
 
     private static String host(final String target) {

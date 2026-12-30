@@ -10,7 +10,9 @@ import io.jare.fake.FkBase;
 import io.jare.model.Base;
 import io.jare.model.Domain;
 import io.jare.model.Usage;
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -137,6 +139,35 @@ final class LogsTest {
     }
 
     /**
+     * Logs can credit the target from a CloudFront-encoded record with
+     * a missing referer, the same as
+     * {@code src/test/resources/io/jare/test:15-16}.
+     *
+     * @throws Exception If some problem inside
+     */
+    @Test
+    void creditsEncodedTargetWithoutReferer() throws Exception {
+        final Usage usage = Mockito.mock(Usage.class);
+        final Domain domain = Mockito.mock(Domain.class);
+        Mockito.doReturn(usage).when(domain).usage();
+        final Base base = Mockito.mock(Base.class);
+        Mockito.doReturn(Collections.singleton(domain))
+            .when(base).domain(Mockito.anyString());
+        LogsTest.runs(
+            base,
+            String.join(
+                "\n",
+                LogsTest.encodedRecords()
+            )
+        );
+        Mockito.verify(base).domain("fun01.cc");
+        Mockito.verify(usage).add(
+            LocalDate.of(2016, 11, 19),
+            138_472L
+        );
+    }
+
+    /**
      * Logs can skip a record without a target in the query parameter.
      *
      * @throws Exception If some problem inside
@@ -214,6 +245,28 @@ final class LogsTest {
         Mockito.verify(base).domain("images.example.net");
         Mockito.verify(usage).add(LogsTest.DATE, LogsTest.BYTES);
         Mockito.verifyNoMoreInteractions(usage);
+    }
+
+    /**
+     * Records from the test resources logged by CloudFront with the
+     * query parameter encoded, and without a referer.
+     *
+     * @return Lines from the resource
+     * @throws Exception If some problem inside
+     */
+    private static String[] encodedRecords() throws Exception {
+        try (BufferedReader input = new BufferedReader(
+            new InputStreamReader(
+                LogsTest.class.getResourceAsStream("test"),
+                StandardCharsets.UTF_8
+            )
+        )) {
+            return input.lines()
+                .filter(
+                    line -> line.contains("u=http%253A%252F%252Ffun01.cc")
+                )
+                .toArray(String[]::new);
+        }
     }
 
     private static void runs(final Base base, final String line)
