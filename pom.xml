@@ -59,6 +59,7 @@
   <properties>
     <argLine/>
     <byte-buddy.version>1.18.17</byte-buddy.version>
+    <xmlresolver.version>6.1.1</xmlresolver.version>
   </properties>
   <dependencyManagement>
     <dependencies>
@@ -127,6 +128,17 @@
         <groupId>com.google.guava</groupId>
         <artifactId>guava</artifactId>
         <version>33.8.0-jre</version>
+      </dependency>
+      <dependency>
+        <groupId>org.xmlresolver</groupId>
+        <artifactId>xmlresolver</artifactId>
+        <version>${xmlresolver.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.xmlresolver</groupId>
+        <artifactId>xmlresolver</artifactId>
+        <version>${xmlresolver.version}</version>
+        <classifier>data</classifier>
       </dependency>
       <dependency>
         <groupId>commons-codec</groupId>
