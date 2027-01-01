@@ -100,10 +100,13 @@ public final class DyUsage implements Usage {
     }
 
     private XML xml() throws IOException {
-        if (!this.item.has("usage")) {
-            this.save("<usage/>");
+        final String source;
+        if (this.item.has("usage")) {
+            source = this.item.get("usage").getS();
+        } else {
+            source = "<usage/>";
         }
-        return new XMLDocument(this.item.get("usage").getS());
+        return new XMLDocument(source);
     }
 
     private void save(final String xml) throws IOException {

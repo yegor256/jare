@@ -5,6 +5,7 @@
 package io.jare.dynamo;
 
 import com.amazonaws.services.dynamodbv2.model.AttributeValue;
+import com.amazonaws.services.dynamodbv2.model.AttributeValueUpdate;
 import com.jcabi.dynamo.Attributes;
 import com.jcabi.dynamo.Item;
 import com.jcabi.dynamo.Region;
@@ -18,6 +19,7 @@ import java.time.format.DateTimeFormatter;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 /**
  * Test case for {@link DyUsage}.
@@ -94,6 +96,24 @@ final class DyUsageTest {
             ).total(),
             Matchers.equalTo(1L)
         );
+    }
+
+    /**
+     * DyUsage can be read total without usage attribute.
+     *
+     * @throws Exception If some problem inside
+     */
+    @Test
+    void readsTotalWithoutUsageAttribute() throws Exception {
+        final Item item = Mockito.mock(Item.class);
+        Mockito.doReturn(false).when(item).has("usage");
+        Mockito.doReturn(new AttributeValue("<usage/>")).when(item).get("usage");
+        MatcherAssert.assertThat(
+            new DyUsage(item).total(),
+            Matchers.equalTo(0L)
+        );
+        Mockito.verify(item, Mockito.never())
+            .put(Mockito.anyString(), Mockito.any(AttributeValueUpdate.class));
     }
 
     private static String xml(final String expired, final String fresh) {
