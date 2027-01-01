@@ -80,10 +80,11 @@ public final class DyUsage implements Usage {
 
     @Override
     public long total() throws IOException {
-        if (!this.item.has("total")) {
-            this.save(0L);
-        }
-        return Long.parseLong(this.item.get("total").getN());
+        return this.history()
+            .tailMap(LocalDate.now(ZoneOffset.UTC).minusDays(30))
+            .values().stream()
+            .mapToLong(Long::longValue)
+            .sum();
     }
 
     @Override
@@ -99,10 +100,13 @@ public final class DyUsage implements Usage {
     }
 
     private XML xml() throws IOException {
-        if (!this.item.has("usage")) {
-            this.save("<usage/>");
+        final String source;
+        if (this.item.has("usage")) {
+            source = this.item.get("usage").getS();
+        } else {
+            source = "<usage/>";
         }
-        return new XMLDocument(this.item.get("usage").getS());
+        return new XMLDocument(source);
     }
 
     private void save(final String xml) throws IOException {
